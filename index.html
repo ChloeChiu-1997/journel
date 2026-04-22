@@ -1,0 +1,301 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 14.0px Menlo; color: #4689cc; -webkit-text-stroke: #4689cc; background-color: #171818}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 14.0px Menlo; color: #4689cc; -webkit-text-stroke: #4689cc; background-color: #171818; min-height: 16.0px}
+    span.s1 {font-kerning: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;html lang="zh-TW"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;head&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;title&gt;我的月曆日記本&lt;/title&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/react@18/umd/react.production.min.js"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/@babel/standalone/babel.min.js"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/lucide@latest"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;style&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>body { font-family: 'Noto Sans TC', sans-serif; background-color: #f9fafb; margin: 0; padding: 0; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.hide-scrollbar::-webkit-scrollbar { display: none; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;body&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="root"&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script type="text/babel"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const { useState, useMemo, useEffect } = React;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// 圖標組件：用於載入 Lucide 圖標</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const Icon = ({ name, size = 20, className = "" }) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>useEffect(() =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (window.lucide) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>window.lucide.createIcons();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}, [name]);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>return &lt;i data-lucide={name} className={className} style={{ width: size, height: size }}&gt;&lt;/i&gt;;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const App = () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 初始化狀態：優先從本地儲存讀取</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const [diaries, setDiaries] = useState(() =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const saved = localStorage.getItem('my_diary_data_v2');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>return saved ? JSON.parse(saved) : [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>id: '2024-05-01',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>date: '2024-05-01',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>mood: '😊 充滿動力',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>summary: '今天開始使用這個新的日記網頁！',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>todo: [{ text: '設定好日記網頁', completed: true }],</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>inspiration: '數位筆記讓生活更有序',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>reflection: '「今天最讓你感到感激的一瞬間是什麼？」\n\n答：成功架設了這個系統。'</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>];</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const [currentDate, setCurrentDate] = useState(new Date());</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const [viewMode, setViewMode] = useState('calendar');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const [isModalOpen, setIsModalOpen] = useState(false);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const [editingDiary, setEditingDiary] = useState(null);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const [newTodoText, setNewTodoText] = useState('');</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// 當日記內容變動時，自動存入 localStorage</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>useEffect(() =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>localStorage.setItem('my_diary_data_v2', JSON.stringify(diaries));</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}, [diaries]);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const daysInMonth = (y, m) =&gt; new Date(y, m + 1, 0).getDate();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const firstDay = (y, m) =&gt; new Date(y, m, 1).getDay();</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const changeMonth = (offset) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + offset, 1));</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const openEditor = (dateStr) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const existing = diaries.find(d =&gt; d.date === dateStr);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>setEditingDiary(existing ? { ...existing } : {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>id: dateStr, date: dateStr, mood: '😊 普普通通', summary: '', todo: [], inspiration: '',<span class="Apple-converted-space"> </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>reflection: `「今天學到了哪一件新事情？」\n\n答：`</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>setIsModalOpen(true);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const saveDiary = (e) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>e.preventDefault();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const idx = diaries.findIndex(d =&gt; d.id === editingDiary.id);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const updated = [...diaries];</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (idx &gt; -1) updated[idx] = editingDiary;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>else updated.push(editingDiary);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>setDiaries(updated);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>setIsModalOpen(false);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const exportCSV = () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const headers = ["Date", "Mood", "Summary", "Todo List", "Inspiration", "Daily Reflection"];</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const csvRows = diaries.map(d =&gt; [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>d.date, d.mood, d.summary,<span class="Apple-converted-space"> </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>d.todo.map(t =&gt; `${t.completed ? '[x]' : '[ ]'} ${t.text}`).join('; '),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>d.inspiration, d.reflection.replace(/\n/g, ' ')</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>]);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const content = "\ufeff" + [headers.join(','), ...csvRows.map(r =&gt; r.map(c =&gt; `"${c.replace(/"/g, '""')}"`).join(','))].join('\n');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const url = URL.createObjectURL(blob);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const link = document.createElement("a");</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>link.href = url;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>link.download = `diary_backup_${new Date().toISOString().split('T')[0]}.csv`;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>link.click();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const calendarCells = useMemo(() =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const y = currentDate.getFullYear();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const m = currentDate.getMonth();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const totalDays = daysInMonth(y, m);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const offset = firstDay(y, m);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const cells = [];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>for (let i = 0; i &lt; offset; i++) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>cells.push(&lt;div key={`empty-${i}`} className="h-32 bg-gray-50 border border-gray-100 opacity-40"&gt;&lt;/div&gt;);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>for (let d = 1; d &lt;= totalDays; d++) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const diary = diaries.find(item =&gt; item.date === dateStr);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const isToday = new Date().toISOString().split('T')[0] === dateStr;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const done = diary?.todo?.filter(t =&gt; t.completed).length || 0;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const total = diary?.todo?.length || 0;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>cells.push(</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div key={dateStr} onClick={() =&gt; openEditor(dateStr)} className={`h-32 border border-gray-100 p-2 cursor-pointer transition-all hover:bg-blue-50 relative group ${isToday ? 'bg-blue-50/50' : 'bg-white'}`}&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div className="flex justify-between items-start"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;span className={`text-sm font-bold ${isToday ? 'bg-blue-600 text-white w-6 h-6 flex items-center justify-center rounded-full' : 'text-gray-500'}`}&gt;{d}&lt;/span&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>{total &gt; 0 &amp;&amp; &lt;span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold"&gt;{done}/{total}&lt;/span&gt;}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>{diary &amp;&amp; (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;div className="mt-1 space-y-1 overflow-hidden"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;div className="text-[10px] truncate"&gt;{diary.mood}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;div className="space-y-0.5"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>{diary.todo?.slice(0, 2).map((t, i) =&gt; (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;div key={i} className={`text-[9px] truncate flex items-center gap-1 ${t.completed ? 'text-gray-300 line-through' : 'text-gray-500'}`}&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;Icon name={t.completed ? "check-square" : "square"} size={10} /&gt; {t.text}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>))}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>)}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>return cells;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}, [currentDate, diaries]);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>return (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div className="max-w-6xl mx-auto p-4 sm:p-8"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;header className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div className="flex items-center gap-3"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div className="bg-blue-600 p-2 rounded-xl text-white shadow-lg"&gt;&lt;Icon name="book-open" size={28} /&gt;&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;h1 className="text-2xl font-bold tracking-tight text-gray-900"&gt;我的月曆日記本&lt;/h1&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;p className="text-xs text-gray-500"&gt;記錄生活的每一刻精彩&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div className="flex flex-wrap justify-center gap-2"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button onClick={exportCSV} className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm flex items-center gap-2 hover:bg-green-700 shadow-sm transition-all"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;Icon name="download" size={16}/&gt; 匯出備份 (CSV)</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div className="bg-white p-1 rounded-lg border flex shadow-sm"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;button onClick={() =&gt; setViewMode('calendar')} className={`px-4 py-2 rounded-md text-sm transition-all ${viewMode === 'calendar' ? 'bg-blue-50 text-blue-600 font-bold' : 'hover:bg-gray-50'}`}&gt;月曆&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;button onClick={() =&gt; setViewMode('list')} className={`px-4 py-2 rounded-md text-sm transition-all ${viewMode === 'list' ? 'bg-blue-50 text-blue-600 font-bold' : 'hover:bg-gray-50'}`}&gt;清單&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/header&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>{viewMode === 'calendar' ? (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div className="p-4 flex justify-between items-center border-b bg-white"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;h2 className="text-xl font-bold text-gray-800"&gt;{currentDate.getFullYear()}年 {currentDate.getMonth() + 1}月&lt;/h2&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;div className="flex gap-1"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;button onClick={() =&gt; changeMonth(-1)} className="p-2 hover:bg-gray-100 rounded-full transition-colors"&gt;&lt;Icon name="chevron-left" /&gt;&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;button onClick={() =&gt; setCurrentDate(new Date())} className="px-3 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"&gt;今天&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;button onClick={() =&gt; changeMonth(1)} className="p-2 hover:bg-gray-100 rounded-full transition-colors"&gt;&lt;Icon name="chevron-right" /&gt;&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div className="calendar-grid bg-gray-50 text-center text-xs font-bold text-gray-400 py-3 uppercase tracking-wider border-b"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>{['週日', '週一', '週二', '週三', '週四', '週五', '週六'].map(d =&gt; &lt;div key={d}&gt;{d}&lt;/div&gt;)}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div className="calendar-grid"&gt;{calendarCells}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>) : (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden overflow-x-auto"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;table className="w-full text-left"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;thead className="bg-gray-50 border-b"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;tr&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase"&gt;日期&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase"&gt;心情&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase"&gt;摘要&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase text-center"&gt;待辦進度&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;/tr&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;/thead&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;tbody className="divide-y divide-gray-100"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>{diaries.slice().sort((a,b)=&gt;b.date.localeCompare(a.date)).map(d =&gt; (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;tr key={d.id} className="hover:bg-gray-50 cursor-pointer transition-colors" onClick={() =&gt; openEditor(d.date)}&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;td className="px-6 py-4 font-bold text-gray-900"&gt;{d.date}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;td className="px-6 py-4"&gt;{d.mood}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;td className="px-6 py-4 text-gray-600"&gt;{d.summary}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;td className="px-6 py-4 text-center"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;span className="font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-full text-xs"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                    </span>{d.todo.filter(t=&gt;t.completed).length}/{d.todo.length}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;/span&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;/tr&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>))}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;/tbody&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/table&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>)}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>{isModalOpen &amp;&amp; (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in duration-200"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;form onSubmit={saveDiary}&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;div className="p-6 border-b flex justify-between items-center bg-blue-600 text-white"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;h3 className="text-xl font-bold flex items-center gap-2"&gt;&lt;Icon name="calendar" /&gt;{editingDiary.date} 的日記&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;button type="button" onClick={() =&gt; setIsModalOpen(false)} className="hover:bg-white/20 p-2 rounded-full transition-colors"&gt;&lt;Icon name="x" size={24}/&gt;&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto hide-scrollbar"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;div className="grid grid-cols-1 sm:grid-cols-2 gap-4"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;label className="text-sm font-bold text-gray-700 block mb-2"&gt;今日心情&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;select value={editingDiary.mood} onChange={e =&gt; setEditingDiary({...editingDiary, mood: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                    </span>&lt;option&gt;😊 充滿動力&lt;/option&gt;&lt;option&gt;🌿 平靜的一天&lt;/option&gt;&lt;option&gt;🔥 忙碌但充實&lt;/option&gt;&lt;option&gt;😴 有點疲倦&lt;/option&gt;&lt;option&gt;🌧️ 情緒低落&lt;/option&gt;&lt;option&gt;🎉 驚喜的一天&lt;/option&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;/select&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;label className="text-sm font-bold text-gray-700 block mb-2"&gt;靈感碎片&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;input type="text" value={editingDiary.inspiration} onChange={e =&gt; setEditingDiary({...editingDiary, inspiration: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="閃現的想法..." /&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;label className="text-sm font-bold text-gray-700 block mb-2"&gt;一句話總結&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;input type="text" value={editingDiary.summary} onChange={e =&gt; setEditingDiary({...editingDiary, summary: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="今天過得如何？" /&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 shadow-inner"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;label className="text-sm font-bold text-gray-700 block mb-3 flex items-center gap-2 text-green-700"&gt;&lt;Icon name="check-circle" size={18}/&gt; 待辦清單&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;div className="space-y-2 mb-4"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>{editingDiary.todo.map((t, i) =&gt; (</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                    </span>&lt;div key={i} className="flex items-center gap-3 bg-white p-3 rounded-xl border border-gray-100 shadow-sm group"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                        </span>&lt;input type="checkbox" checked={t.completed} onChange={() =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                            </span>const newTodo = [...editingDiary.todo];</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                            </span>newTodo[i].completed = !newTodo[i].completed;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                            </span>setEditingDiary({...editingDiary, todo: newTodo});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                        </span>}} className="w-5 h-5 text-blue-600 rounded-md transition-all" /&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                        </span>&lt;span className={`text-sm flex-1 font-medium ${t.completed ? 'line-through text-gray-300' : 'text-gray-700'}`}&gt;{t.text}&lt;/span&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                        </span>&lt;button type="button" onClick={() =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                            </span>setEditingDiary({...editingDiary, todo: editingDiary.todo.filter((_, idx)=&gt;idx!==i)});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                        </span>}} className="text-gray-300 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100"&gt;&lt;Icon name="trash-2" size={18}/&gt;&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>))}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;div className="flex gap-2"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;input type="text" value={newTodoText} onChange={e =&gt; setNewTodoText(e.target.value)} onKeyPress={e =&gt; { if(e.key==='Enter') { e.preventDefault(); if(!newTodoText) return; setEditingDiary({...editingDiary, todo:[...editingDiary.todo, {text:newTodoText, completed:false}]}); setNewTodoText(''); } }} className="flex-1 p-3 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" placeholder="新增待辦事項..." /&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                                </span>&lt;button type="button" onClick={() =&gt; { if(!newTodoText) return; setEditingDiary({...editingDiary, todo:[...editingDiary.todo, {text:newTodoText, completed:false}]}); setNewTodoText(''); }} className="bg-blue-600 text-white px-4 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200 font-bold"&gt;+&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;div className="bg-blue-50 p-4 rounded-2xl border border-blue-100"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;label className="text-sm font-bold text-blue-700 block mb-2 flex items-center gap-2"&gt;&lt;Icon name="message-circle" size={18}/&gt; 每日深度思考&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                            </span>&lt;textarea value={editingDiary.reflection} onChange={e =&gt; setEditingDiary({...editingDiary, reflection: e.target.value})} rows="3" className="w-full p-3 bg-white border border-blue-100 rounded-xl text-sm text-gray-700 italic outline-none focus:ring-2 focus:ring-blue-300 resize-none" placeholder="記錄下你的感悟..."&gt;&lt;/textarea&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;div className="p-6 bg-gray-50 border-t flex justify-end gap-3"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;button type="button" onClick={() =&gt; setIsModalOpen(false)} className="px-6 py-2 border border-gray-300 rounded-xl text-sm font-bold hover:bg-white transition-colors"&gt;取消&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>&lt;button type="submit" className="px-8 py-2 bg-blue-600 text-white font-bold rounded-xl text-sm shadow-xl hover:bg-blue-700 transition-all"&gt;儲存日記&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;/form&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>)}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;footer className="mt-12 text-center text-[11px] text-gray-400"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;p&gt;© 2024 月曆日記系統 · 資料安全地儲存在您的本地瀏覽器中&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/footer&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const root = ReactDOM.createRoot(document.getElementById('root'));</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>root.render(&lt;App /&gt;);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+</body>
+</html>
